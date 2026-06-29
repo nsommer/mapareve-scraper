@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "WebFetch(domain:www.mapareve.es)",
+      "Bash(curl -s \"https://www.mapareve.es/docs/api/external/v1\" -o /tmp/docs.html)",
+      "Read(//tmp/**)"
+    ]
+  }
+}
