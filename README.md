@@ -36,7 +36,7 @@ Output goes to `./data/locations/locations_page_NNNN.json`. Only dependency is `
 
 ## locations-to-csv.sh
 
-Reads the stored JSON in `data/` and writes a CSV with one row per EVSE.
+Reads the stored JSON in `data/` and dumps **all** Location fields into a wide CSV (fixed column set from the API schema).
 
 ```bash
 ./locations-to-csv.sh                       # ./data/locations -> ./locations.csv
@@ -44,9 +44,17 @@ Reads the stored JSON in `data/` and writes a CSV with one row per EVSE.
 ./locations-to-csv.sh --out -               # write to stdout
 ```
 
-Columns: `name`, `country`, `city`, `evses.id`. A location with no EVSEs still gets one row (empty `evses.id`).
+Flattening rules:
+
+- **Nested objects → columns** in dot-notation (e.g. `coordinates.latitude`, `evses.coordinates.longitude`).
+- **The `Location → evses → connectors` array chain → rows.** Output grain is **one row per connector**. Locations with no EVSEs, and EVSEs with no connectors, still emit a row (trailing columns blank).
+- **Off-chain arrays → one cell** (to avoid meaningless row multiplication): `facilities` and `evses.capabilities` are `;`-joined; `directions`, `evses.directions`, and `opening_times.regular_hours` are emitted as compact JSON.
+
+`null` values become empty fields; booleans and numbers (incl. `false`/`0`) are preserved.
 
 | Flag | Description | Default |
 |------|-------------|---------|
 | `--in DIR` | Directory of raw `*.json` files (searched recursively) | `./data/locations` |
 | `--out FILE` | CSV output path, or `-` for stdout | `./locations.csv` |
+
+Requires `jq`.
